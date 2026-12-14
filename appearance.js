@@ -2,8 +2,17 @@
 (() => {
   const root = document.documentElement;
   // The Aa size also scales the rest of the site's text, half as steeply as the article body.
-  window.siteScale = size => root.style.setProperty("--fs", .575 + .032 * size);
-  try { const size = +JSON.parse(localStorage.getItem("journal-type")).size; if (size) siteScale(size); } catch {}
+  // Wider windows get larger text: phone size up to 800px, +12% at 1280, +28% at 1920, capped at +30%.
+  let chosen = 18;
+  window.siteScale = (size = chosen) => {
+    chosen = +size || 18;
+    const screen = Math.min(1.3, Math.max(1, 1 + (innerWidth - 800) / 4000));
+    root.style.setProperty("--screen", screen);
+    root.style.setProperty("--fs", (.575 + .032 * chosen) * screen);
+  };
+  try { chosen = +JSON.parse(localStorage.getItem("journal-type")).size || 18; } catch {}
+  siteScale();
+  addEventListener("resize", () => siteScale());
   const system = matchMedia("(prefers-color-scheme: dark)");
   const slot = "pref-theme";
   const normalize = value => ["light", "dark"].includes(value) ? value : "auto";
