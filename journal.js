@@ -146,6 +146,7 @@
         prefs[name] = field.value;
       }
       paper.style.setProperty("--reading-size",prefs.size+"px");
+      window.siteScale?.(prefs.size);
       paper.style.setProperty("--reading-width",prefs.width+"px");
       paper.style.setProperty("--reading-leading",prefs.spacing);
       paper.dataset.font = prefs.font;

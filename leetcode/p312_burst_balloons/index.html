@@ -10,7 +10,7 @@
 <meta name="description" content="Solution to P.312">
 <meta name="author" content="">
 <link rel="canonical" href="https://tzj2006.github.io/leetcode/p312_burst_balloons/">
-<link crossorigin="anonymous" href="https://tzj2006.github.io/assets/css/stylesheet.0861837a5d896d5f46893e575d8bc29aa2a7707152442c84b55d2fef3ac0bc09.css" integrity="sha256-CGGDel2JbV9GiT5XXYvCmqKncHFSRCyEtV0v7zrAvAk=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="https://tzj2006.github.io/assets/css/stylesheet.600838570a665db23e73e27c62bebeb570835d95ee6f82bcf19a67139a0bbf3f.css" integrity="sha256-YAg4VwpmXbI&#43;c&#43;J8Yr6&#43;tXCDXZXub4K88ZpnE5oLvz8=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://tzj2006.github.io/images/icon.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://tzj2006.github.io/images/icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://tzj2006.github.io/images/icon.png">
@@ -342,32 +342,75 @@
         if (event.key === "j" && Date.now() - g < 900) location.assign("/bugjournal/");
         g = event.key === "g" ? Date.now() : 0;
     });
+    
+    const zh =  false ;
     const article = document.querySelector(".post-single");
+    const fields = [...document.querySelectorAll("#typography [data-pref]")];
+    const defaults = {size:"18", font:"sans", spacing:"1.8", width:"680"};
+    let prefs = {...defaults};
+    try { Object.assign(prefs, JSON.parse(localStorage.getItem("journal-type"))); } catch {}
+    const apply = () => {
+        for (const field of fields) field.value = prefs[field.dataset.pref];
+        window.siteScale?.(prefs.size);
+        const size = document.querySelector("#size-value");
+        if (size) size.value = prefs.size + " px";
+        if (!article) return;
+        article.style.setProperty("--reading-size", prefs.size + "px");
+        article.style.setProperty("--reading-width", prefs.width + "px");
+        article.style.setProperty("--reading-leading", prefs.spacing);
+        article.dataset.font = prefs.font;
+    };
+    const change = () => { apply(); try { localStorage.setItem("journal-type", JSON.stringify(prefs)); } catch {} };
+    for (const field of fields) field.oninput = () => { prefs[field.dataset.pref] = field.value; change(); };
+    const reset = document.querySelector("#reset-reading");
+    if (reset) reset.onclick = () => { prefs = {...defaults}; change(); };
+    document.addEventListener("click", event => {
+        const panel = document.querySelector("#typography");
+        if (panel && !event.target.closest("#typography")) panel.open = false;
+    });
+    apply();
     if (article) {
-        
-        const fields = [...document.querySelectorAll("#typography [data-pref]")];
-        const defaults = {size:"18", font:"sans", spacing:"1.8", width:"680"};
-        let prefs = {...defaults};
-        try { Object.assign(prefs, JSON.parse(localStorage.getItem("journal-type"))); } catch {}
-        const apply = () => {
-            for (const field of fields) field.value = prefs[field.dataset.pref];
-            article.style.setProperty("--reading-size", prefs.size + "px");
-            article.style.setProperty("--reading-width", prefs.width + "px");
-            article.style.setProperty("--reading-leading", prefs.spacing);
-            article.dataset.font = prefs.font;
-            const size = document.querySelector("#size-value");
-            if (size) size.value = prefs.size + " px";
-        };
-        const change = () => { apply(); try { localStorage.setItem("journal-type", JSON.stringify(prefs)); } catch {} };
-        for (const field of fields) field.oninput = () => { prefs[field.dataset.pref] = field.value; change(); };
-        const reset = document.querySelector("#reset-reading");
-        if (reset) reset.onclick = () => { prefs = {...defaults}; change(); };
-        apply();
         const bar = document.createElement("progress");
         bar.className = "reading-progress";
-        bar.setAttribute("aria-label", "Reading progress");
+        bar.setAttribute("aria-label", zh ? "阅读进度" : "Reading progress");
         document.body.append(bar);
-        const update = () => bar.value = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        
+        const headings = [...article.querySelectorAll(".post-content :is(h2,h3)")].filter(h => !h.closest("details"));
+        const header = document.querySelector(".header");
+        let menu, percent;
+        if (headings.length > 1) {
+            const tools = document.createElement("div");
+            tools.id = "reading-tools";
+            menu = document.createElement("select");
+            menu.id = "chapters";
+            menu.setAttribute("aria-label", zh ? "跳转章节" : "Jump to section");
+            menu.add(new Option(zh ? "章节 · 回到开头" : "Contents · Top", "0"));
+            for (const [i, h] of headings.entries())
+                menu.add(new Option((h.tagName === "H3" ? "　· " : "") + h.textContent.replace(/#\s*$/, "").trim(), i + 1));
+            menu.onchange = () => {
+                const heading = headings[menu.selectedIndex - 1];
+                if (heading) heading.scrollIntoView({block: "start"});
+                else scrollTo(0, 0);
+                menu.blur();
+            };
+            percent = document.createElement("span");
+            percent.id = "percentage";
+            tools.append(menu, percent);
+            article.prepend(tools);
+            const place = () => {
+                tools.style.top = header.offsetHeight + "px";
+                document.documentElement.style.scrollPaddingTop = header.offsetHeight + tools.offsetHeight + 12 + "px";
+            };
+            addEventListener("resize", place);
+            place();
+        }
+        const update = () => {
+            bar.value = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+            if (!menu) return;
+            percent.textContent = Math.round(bar.value * 100) + "%";
+            const top = header.offsetHeight + menu.parentNode.offsetHeight + 30;
+            if (document.activeElement !== menu) menu.selectedIndex = headings.filter(h => h.getBoundingClientRect().top <= top).length;
+        };
         addEventListener("scroll", update, { passive: true });
         update();
     }

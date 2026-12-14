@@ -1,6 +1,9 @@
 // Shared by PaperMod pages, the encrypted shell and the mounted reader.
 (() => {
   const root = document.documentElement;
+  // The Aa size also scales the rest of the site's text, half as steeply as the article body.
+  window.siteScale = size => root.style.setProperty("--fs", .575 + .032 * size);
+  try { const size = +JSON.parse(localStorage.getItem("journal-type")).size; if (size) siteScale(size); } catch {}
   const system = matchMedia("(prefers-color-scheme: dark)");
   const slot = "pref-theme";
   const normalize = value => ["light", "dark"].includes(value) ? value : "auto";
