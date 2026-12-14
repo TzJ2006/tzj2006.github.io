@@ -10,7 +10,7 @@
 <meta name="description" content="2948. Make Lexicographically Smallest Array by Swapping Elements Solution">
 <meta name="author" content="">
 <link rel="canonical" href="https://tzj2006.github.io/leetcode/2025-01-25/">
-<link crossorigin="anonymous" href="https://tzj2006.github.io/assets/css/stylesheet.3789b7da2b3b939492366d5f77805b1b8aa19e89e9a17a2a67cd478b0d0ca403.css" integrity="sha256-N4m32is7k5SSNm1fd4BbG4qhnonpoXoqZ81Hiw0MpAM=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="https://tzj2006.github.io/assets/css/stylesheet.0861837a5d896d5f46893e575d8bc29aa2a7707152442c84b55d2fef3ac0bc09.css" integrity="sha256-CGGDel2JbV9GiT5XXYvCmqKncHFSRCyEtV0v7zrAvAk=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://tzj2006.github.io/images/icon.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://tzj2006.github.io/images/icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://tzj2006.github.io/images/icon.png">
@@ -145,6 +145,36 @@
             <a href="https://tzj2006.github.io/" accesskey="h" title="TzJ&#39;s Net (Alt + H)">TzJ&#39;s Net</a>
 
             <div class="logo-switches">
+                <details id="typography">
+      <summary aria-label="Reading settings">Aa</summary>
+      <div>
+        <label>Size <output id="size-value"></output>
+          <input type="range" min="15" max="25" data-pref="size">
+        </label>
+        <label>Font
+          <select data-pref="font">
+            <option value="sans">System</option>
+            <option value="serif">Serif</option>
+          </select>
+        </label>
+        <label>Spacing
+          <select data-pref="spacing">
+            <option value="1.55">Compact</option>
+            <option value="1.8">Standard</option>
+            <option value="2.05">Relaxed</option>
+          </select>
+        </label>
+        <label>Width
+          <select data-pref="width">
+            <option value="560">Narrow</option>
+            <option value="680">Standard</option>
+            <option value="820">Wide</option>
+          </select>
+        </label>
+        <button id="reset-reading">Reset to defaults</button>
+      </div>
+    </details>
+
                 <site-appearance id="theme-toggle"></site-appearance>
                     <span class="nav-sep">|</span>
                     <ul class="lang-menu">
@@ -330,6 +360,25 @@
     });
     const article = document.querySelector(".post-single");
     if (article) {
+        
+        const fields = [...document.querySelectorAll("#typography [data-pref]")];
+        const defaults = {size:"18", font:"sans", spacing:"1.8", width:"680"};
+        let prefs = {...defaults};
+        try { Object.assign(prefs, JSON.parse(localStorage.getItem("journal-type"))); } catch {}
+        const apply = () => {
+            for (const field of fields) field.value = prefs[field.dataset.pref];
+            article.style.setProperty("--reading-size", prefs.size + "px");
+            article.style.setProperty("--reading-width", prefs.width + "px");
+            article.style.setProperty("--reading-leading", prefs.spacing);
+            article.dataset.font = prefs.font;
+            const size = document.querySelector("#size-value");
+            if (size) size.value = prefs.size + " px";
+        };
+        const change = () => { apply(); try { localStorage.setItem("journal-type", JSON.stringify(prefs)); } catch {} };
+        for (const field of fields) field.oninput = () => { prefs[field.dataset.pref] = field.value; change(); };
+        const reset = document.querySelector("#reset-reading");
+        if (reset) reset.onclick = () => { prefs = {...defaults}; change(); };
+        apply();
         const bar = document.createElement("progress");
         bar.className = "reading-progress";
         bar.setAttribute("aria-label", "Reading progress");

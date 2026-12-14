@@ -10,7 +10,7 @@
 <meta name="description" content="研究者与论文调研记录。自动分析内容仅供参考，原始论文和数据链接见正文。">
 <meta name="author" content="">
 <link rel="canonical" href="https://tzj2006.github.io/zh/research/">
-<link crossorigin="anonymous" href="https://tzj2006.github.io/assets/css/stylesheet.3789b7da2b3b939492366d5f77805b1b8aa19e89e9a17a2a67cd478b0d0ca403.css" integrity="sha256-N4m32is7k5SSNm1fd4BbG4qhnonpoXoqZ81Hiw0MpAM=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="https://tzj2006.github.io/assets/css/stylesheet.0861837a5d896d5f46893e575d8bc29aa2a7707152442c84b55d2fef3ac0bc09.css" integrity="sha256-CGGDel2JbV9GiT5XXYvCmqKncHFSRCyEtV0v7zrAvAk=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://tzj2006.github.io/images/icon.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://tzj2006.github.io/images/icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://tzj2006.github.io/images/icon.png">
@@ -108,6 +108,7 @@
             <a href="https://tzj2006.github.io/zh/" accesskey="h" title="TzJ&#39;s Net (Alt + H)">TzJ&#39;s Net</a>
 
             <div class="logo-switches">
+                
                 <site-appearance id="theme-toggle"></site-appearance>
                     <span class="nav-sep">|</span>
                     <ul class="lang-menu">
@@ -259,7 +260,7 @@
     </h2>
   </header>
   <div class="entry-content">
-    <p>Yanyan Chen: 警告：此&#34;Yanyan Chen&#34;的学术档案存在严重的同名混淆问题（Name Disambiguation Failure），极大概率是Semantic Scholar将数十位不同姓名为&#34;Yanyan Chen&#34;的研究者合并为一个档</p>
+    <p>Yanyan Chen: 警告：此\&#34;Yanyan Chen\&#34;的学术档案存在严重的同名混淆问题（Name Disambiguation Failure），极大概率是Semantic Scholar将数十位不同姓名为\&#34;Yanyan Chen\&#34;的研究者合并为一个档</p>
   </div>
   <footer class="entry-footer">
 
@@ -346,6 +347,25 @@
     });
     const article = document.querySelector(".post-single");
     if (article) {
+        
+        const fields = [...document.querySelectorAll("#typography [data-pref]")];
+        const defaults = {size:"18", font:"sans", spacing:"1.8", width:"680"};
+        let prefs = {...defaults};
+        try { Object.assign(prefs, JSON.parse(localStorage.getItem("journal-type"))); } catch {}
+        const apply = () => {
+            for (const field of fields) field.value = prefs[field.dataset.pref];
+            article.style.setProperty("--reading-size", prefs.size + "px");
+            article.style.setProperty("--reading-width", prefs.width + "px");
+            article.style.setProperty("--reading-leading", prefs.spacing);
+            article.dataset.font = prefs.font;
+            const size = document.querySelector("#size-value");
+            if (size) size.value = prefs.size + " px";
+        };
+        const change = () => { apply(); try { localStorage.setItem("journal-type", JSON.stringify(prefs)); } catch {} };
+        for (const field of fields) field.oninput = () => { prefs[field.dataset.pref] = field.value; change(); };
+        const reset = document.querySelector("#reset-reading");
+        if (reset) reset.onclick = () => { prefs = {...defaults}; change(); };
+        apply();
         const bar = document.createElement("progress");
         bar.className = "reading-progress";
         bar.setAttribute("aria-label", "阅读进度");
